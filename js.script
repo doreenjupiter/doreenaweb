@@ -1,0 +1,232 @@
+// ===== DARK MODE TOGGLE =====
+const darkModeToggle = document.getElementById("dark-mode-toggle");
+
+// Check if user previously selected dark mode
+if (localStorage.getItem("darkMode") === "enabled") {
+  document.body.classList.add("dark-mode");
+  darkModeToggle.textContent = "☀️";
+}
+
+// Toggle dark mode on button click
+darkModeToggle.addEventListener("click", function () {
+  document.body.classList.toggle("dark-mode");
+
+  if (document.body.classList.contains("dark-mode")) {
+    localStorage.setItem("darkMode", "enabled");
+    darkModeToggle.textContent = "☀️";
+  } else {
+    localStorage.setItem("darkMode", "disabled");
+    darkModeToggle.textContent = "🌙";
+  }
+});
+
+// ===== SMOOTH SCROLLING FOR NAVIGATION LINKS =====
+const navLinks = document.querySelectorAll(".nav-link");
+
+navLinks.forEach((link) => {
+  link.addEventListener("click", function (e) {
+    e.preventDefault();
+
+    const targetId = this.getAttribute("href");
+    const targetSection = document.querySelector(targetId);
+
+    if (targetSection) {
+      targetSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  });
+});
+
+// ===== FLOATING EMOJI ANIMATION =====
+const floatingEmoji = document.querySelector(".floating-emoji");
+
+if (floatingEmoji) {
+  // Change emoji based on scroll position
+  window.addEventListener("scroll", function () {
+    const scrollPosition = window.scrollY;
+    const maxScroll =
+      document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPercentage = (scrollPosition / maxScroll) * 100;
+
+    if (scrollPercentage < 20) {
+      floatingEmoji.textContent = "😊✨";
+    } else if (scrollPercentage < 40) {
+      floatingEmoji.textContent = "🚀✨";
+    } else if (scrollPercentage < 60) {
+      floatingEmoji.textContent = "💡✨";
+    } else if (scrollPercentage < 80) {
+      floatingEmoji.textContent = "🎨✨";
+    } else {
+      floatingEmoji.textContent = "⭐✨";
+    }
+  });
+
+  // Click floating emoji to scroll to top
+  floatingEmoji.addEventListener("click", function () {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  });
+}
+
+// ===== CONTACT FORM HANDLING =====
+const contactForm = document.querySelector(".contact-form");
+
+if (contactForm) {
+  contactForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    // Get form values
+    const name = this.querySelector('input[type="text"]').value;
+    const email = this.querySelector('input[type="email"]').value;
+    const message = this.querySelector("textarea").value;
+
+    // Validate form
+    if (!name || !email || !message) {
+      alert("Please fill in all fields!");
+      return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      alert("Please enter a valid email address!");
+      return;
+    }
+
+    // Show success message
+    alert(
+      `Thank you, ${name}! Your message has been sent. I'll get back to you soon!`
+    );
+
+    // Reset form
+    this.reset();
+  });
+}
+
+// ===== ACTIVE NAVIGATION LINK ON SCROLL =====
+window.addEventListener("scroll", function () {
+  let current = "";
+  const sections = document.querySelectorAll("section");
+
+  sections.forEach((section) => {
+    const sectionTop = section.offsetTop;
+    const sectionHeight = section.clientHeight;
+
+    if (scrollY >= sectionTop - 200) {
+      current = section.getAttribute("id");
+    }
+  });
+
+  navLinks.forEach((link) => {
+    link.classList.remove("active");
+    if (link.getAttribute("href").slice(1) === current) {
+      link.classList.add("active");
+    }
+  });
+});
+
+// ===== PROJECT CARD INTERACTIONS =====
+const projectCards = document.querySelectorAll(".project-card");
+
+projectCards.forEach((card) => {
+  card.addEventListener("mouseenter", function () {
+    this.style.cursor = "pointer";
+  });
+
+  card.addEventListener("click", function () {
+    // Add your project link handling here
+    const projectLink = this.querySelector(".project-link");
+    if (projectLink) {
+      projectLink.click();
+    }
+  });
+});
+
+// ===== SKILL BARS ANIMATION ON SCROLL =====
+const skillBars = document.querySelectorAll(".skill-progress");
+
+const observerOptions = {
+  threshold: 0.5,
+  rootMargin: "0px 0px -100px 0px"
+};
+
+const observer = new IntersectionObserver(function (entries) {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.style.animation = "fillSkill 1s ease forwards";
+      observer.unobserve(entry.target);
+    }
+  });
+}, observerOptions);
+
+skillBars.forEach((bar) => {
+  observer.observe(bar);
+});
+
+// ===== FACT CARDS ANIMATION =====
+const factCards = document.querySelectorAll(".fact-card");
+
+factCards.forEach((card, index) => {
+  card.style.animationDelay = `${index * 0.1}s`;
+});
+
+// ===== WEBSITE LINKS TRACKING =====
+const websiteLinks = document.querySelectorAll(".website-link");
+
+websiteLinks.forEach((link) => {
+  link.addEventListener("click", function (e) {
+    const websiteName = this.closest(".website-card").querySelector("h2")
+      .textContent;
+    console.log(`User clicked on: ${websiteName}`);
+  });
+});
+
+// ===== SOCIAL LINKS TRACKING =====
+const socialLinks = document.querySelectorAll(".socials a");
+
+socialLinks.forEach((link) => {
+  link.addEventListener("click", function (e) {
+    const platform = this.textContent.split(" ")[1];
+    console.log(`User clicked on: ${platform}`);
+  });
+});
+
+// ===== PAGE LOAD ANIMATION =====
+window.addEventListener("load", function () {
+  document.body.style.opacity = "1";
+  console.log("Portfolio loaded successfully!");
+});
+
+// ===== KEYBOARD NAVIGATION =====
+document.addEventListener("keydown", function (e) {
+  // Press 'D' to toggle dark mode
+  if (e.key.toLowerCase() === "d") {
+    darkModeToggle.click();
+  }
+
+  // Press 'Home' to scroll to top
+  if (e.key === "Home") {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+});
+
+// ===== CONSOLE WELCOME MESSAGE =====
+console.log(
+  "%c Welcome to Lisa Doreen's Portfolio! ",
+  "background: #a855f7; color: white; font-size: 16px; padding: 10px;"
+);
+console.log(
+  "%c Built with HTML, CSS & JavaScript ",
+  "background: #6b21a8; color: white; font-size: 12px; padding: 5px;"
+);
+console.log(
+  "%c Keyboard shortcuts: Press D for dark mode, Home to scroll to top ",
+  "color: #a855f7; font-size: 11px;"
+);
